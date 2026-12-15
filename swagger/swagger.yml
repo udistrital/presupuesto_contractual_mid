@@ -1,0 +1,161 @@
+swagger: "2.0"
+info:
+  title: presupuesto_contractual_mid
+  description: |
+    API MID de presupuesto contractual (ARGO): consulta los CDP en el servicio financiero
+  version: 1.0.0
+  contact:
+    email: computo@udistrital.edu.co
+  license:
+    name: GPL-3.0
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+basePath: /v1
+paths:
+  /cdps/:
+    get:
+      tags:
+      - cdps
+      description: |-
+        Consulta la información de un CDP por vigencia, número de disponibilidad y unidad ejecutora. Data trae un elemento por cada rubro o solicitud del CDP, y es una lista vacía si el CDP no existe
+        <br>
+      operationId: CdpController.Get All
+      parameters:
+      - in: query
+        name: vigencia
+        description: 'Vigencia del CDP, cuatro dígitos. Ej: 2024'
+        required: true
+        type: string
+      - in: query
+        name: numero_disponibilidad
+        description: 'Número de disponibilidad, solo dígitos. Ej: 2314'
+        required: true
+        type: string
+      - in: query
+        name: unidad_ejecutora
+        description: 'Código de la unidad ejecutora, solo dígitos. Ej: 01'
+        required: true
+        type: string
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RespuestaCdpDetalle'
+        "400":
+          description: parámetro faltante o inválido
+        "502":
+          description: el servicio financiero falló o respondió algo inesperado
+        "504":
+          description: el servicio financiero no respondió a tiempo
+  /cdps/numeros-disponibilidad:
+    get:
+      tags:
+      - cdps
+      description: |-
+        Lista los números de disponibilidad de una vigencia y una unidad ejecutora, con el estado de cada CDP. Data es una lista vacía si no hay CDP
+        <br>
+      operationId: CdpController.Get Numeros Disponibilidad
+      parameters:
+      - in: query
+        name: vigencia
+        description: 'Vigencia de los CDP, cuatro dígitos. Ej: 2024'
+        required: true
+        type: string
+      - in: query
+        name: unidad_ejecutora
+        description: 'Código de la unidad ejecutora, solo dígitos. Ej: 01'
+        required: true
+        type: string
+      responses:
+        "200":
+          description: ""
+          schema:
+            $ref: '#/definitions/models.RespuestaCdpLista'
+        "400":
+          description: parámetro faltante o inválido
+        "502":
+          description: el servicio financiero falló o respondió algo inesperado
+        "504":
+          description: el servicio financiero no respondió a tiempo
+definitions:
+  models.CdpDetalle:
+    title: CdpDetalle
+    type: object
+    properties:
+      descripcion:
+        type: string
+      estado:
+        type: string
+      estadocdp:
+        type: string
+      fecha_registro:
+        type: string
+      id_sol_cdp:
+        type: string
+      justificacion:
+        type: string
+      nombre_dependencia:
+        type: string
+      num_sol_adq:
+        type: string
+      numero_disponibilidad:
+        type: string
+      observaciones:
+        type: string
+      rubro_interno:
+        type: string
+      valor_contratacion:
+        type: string
+      vigencia:
+        type: string
+  models.CdpLista:
+    title: CdpLista
+    type: object
+    properties:
+      estado_necesidad:
+        type: string
+      estadocdp:
+        type: string
+      id_necesidad:
+        type: string
+      nombre_dependencia:
+        type: string
+      numero_disponibilidad:
+        type: string
+      numero_necesidad:
+        type: string
+      vigencia:
+        type: string
+  models.RespuestaCdpDetalle:
+    title: RespuestaCdpDetalle
+    type: object
+    properties:
+      Data:
+        type: array
+        items:
+          $ref: '#/definitions/models.CdpDetalle'
+      Message:
+        type: string
+      Status:
+        type: integer
+        format: int64
+      Success:
+        type: boolean
+  models.RespuestaCdpLista:
+    title: RespuestaCdpLista
+    type: object
+    properties:
+      Data:
+        type: array
+        items:
+          $ref: '#/definitions/models.CdpLista'
+      Message:
+        type: string
+      Status:
+        type: integer
+        format: int64
+      Success:
+        type: boolean
+tags:
+- name: cdps
+  description: |
+    CdpController consulta los certificados de disponibilidad presupuestal (CDP)
