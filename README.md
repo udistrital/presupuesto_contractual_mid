@@ -1,6 +1,6 @@
 # presupuesto_contractual_mid
 
-API MID de presupuesto contractual (ARGO) construida con Beego v2. Consulta los certificados de disponibilidad presupuestal (CDP) en el servicio financiero (FinancieraJBPM) y los entrega con el formato de respuesta de las APIs de la OAS. No tiene base de datos y solo expone consultas.
+API MID de presupuesto contractual (ARGO) construida con Beego v2. Consulta los certificados de disponibilidad presupuestal (CDP) en el servicio financiero (FinancieraJBPM) y los entrega con el formato de respuesta de las APIs de la OATI. No tiene base de datos y solo expone consultas.
 
 ## Especificaciones Técnicas
 

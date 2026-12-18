@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 
 	"github.com/beego/beego/v2/core/logs"
+	"github.com/beego/beego/v2/core/validation"
 
 	"github.com/udistrital/presupuesto_contractual_mid/services"
 )
@@ -16,10 +16,18 @@ import (
 // 404 del servicio anterior basta con cambiarlo a http.StatusNotFound.
 const estadoSinCdp = http.StatusOK
 
-var (
-	formatoVigencia = regexp.MustCompile(`^[0-9]{4}$`)
-	formatoNumero   = regexp.MustCompile(`^[0-9]+$`)
-)
+// parametrosDetalle son los parámetros de GetAll. label es el nombre en la URL.
+type parametrosDetalle struct {
+	Vigencia             string `label:"vigencia" valid:"Required;Numeric;Length(4)"`
+	NumeroDisponibilidad string `label:"numero_disponibilidad" valid:"Required;Numeric"`
+	UnidadEjecutora      string `label:"unidad_ejecutora" valid:"Required;Numeric"`
+}
+
+// parametrosLista son los parámetros de GetNumerosDisponibilidad.
+type parametrosLista struct {
+	Vigencia        string `label:"vigencia" valid:"Required;Numeric;Length(4)"`
+	UnidadEjecutora string `label:"unidad_ejecutora" valid:"Required;Numeric"`
+}
 
 // CdpController consulta los certificados de disponibilidad presupuestal (CDP)
 type CdpController struct {
@@ -44,19 +52,15 @@ func (c *CdpController) URLMapping() {
 // @Failure 504 el servicio financiero no respondió a tiempo
 // @router / [get]
 func (c *CdpController) GetAll() {
-	vigencia, ok := c.parametro("vigencia", formatoVigencia, "debe tener cuatro dígitos")
-	if !ok {
+	p := parametrosDetalle{
+		Vigencia:             c.GetString("vigencia"),
+		NumeroDisponibilidad: c.GetString("numero_disponibilidad"),
+		UnidadEjecutora:      c.GetString("unidad_ejecutora"),
+	}
+	if !c.validar(p) {
 		return
 	}
-	numero, ok := c.parametro("numero_disponibilidad", formatoNumero, "debe tener solo dígitos")
-	if !ok {
-		return
-	}
-	unidad, ok := c.parametro("unidad_ejecutora", formatoNumero, "debe tener solo dígitos")
-	if !ok {
-		return
-	}
-	cdps, err := services.ConsultarCdp(c.Ctx.Request.Context(), vigencia, numero, unidad)
+	cdps, err := services.ConsultarCdp(c.Ctx.Request.Context(), p.Vigencia, p.NumeroDisponibilidad, p.UnidadEjecutora)
 	c.responderCdps(cdps, err, "CDP Encontrado", "CDP no encontrado")
 }
 
@@ -71,31 +75,37 @@ func (c *CdpController) GetAll() {
 // @Failure 504 el servicio financiero no respondió a tiempo
 // @router /numeros-disponibilidad [get]
 func (c *CdpController) GetNumerosDisponibilidad() {
-	vigencia, ok := c.parametro("vigencia", formatoVigencia, "debe tener cuatro dígitos")
-	if !ok {
+	p := parametrosLista{
+		Vigencia:        c.GetString("vigencia"),
+		UnidadEjecutora: c.GetString("unidad_ejecutora"),
+	}
+	if !c.validar(p) {
 		return
 	}
-	unidad, ok := c.parametro("unidad_ejecutora", formatoNumero, "debe tener solo dígitos")
-	if !ok {
-		return
-	}
-	cdps, err := services.ListarNumerosDisponibilidad(c.Ctx.Request.Context(), vigencia, unidad)
+	cdps, err := services.ListarNumerosDisponibilidad(c.Ctx.Request.Context(), p.Vigencia, p.UnidadEjecutora)
 	c.responderCdps(cdps, err, "Se encontraron CDPs", "No se encontraron CDPs")
 }
 
-// parametro lee un parámetro obligatorio. Si falta o no tiene el formato,
-// responde 400 y devuelve false.
-func (c *CdpController) parametro(nombre string, formato *regexp.Regexp, regla string) (string, bool) {
-	valor := c.GetString(nombre)
-	if valor == "" {
-		c.responder(http.StatusBadRequest, fmt.Sprintf("El parámetro %s es obligatorio", nombre), nil)
-		return "", false
+// validar revisa los parámetros con las reglas de sus etiquetas valid. Si alguno
+// no cumple, responde 400 con el primero y devuelve false.
+func (c *CdpController) validar(parametros any) bool {
+	v := validation.Validation{}
+	if ok, err := v.Valid(parametros); err != nil {
+		logs.Error("error al validar los parámetros: %v", err)
+		c.responder(http.StatusInternalServerError, "No fue posible validar los parámetros", nil)
+		return false
+	} else if ok {
+		return true
 	}
-	if !formato.MatchString(valor) {
-		c.responder(http.StatusBadRequest, fmt.Sprintf("El parámetro %s %s", nombre, regla), nil)
-		return "", false
+	primero := v.Errors[0]
+	regla := "debe tener solo dígitos"
+	if primero.Value == "" {
+		regla = "es obligatorio"
+	} else if primero.Label == "vigencia" {
+		regla = "debe tener cuatro dígitos"
 	}
-	return valor, true
+	c.responder(http.StatusBadRequest, fmt.Sprintf("El parámetro %s %s", primero.Label, regla), nil)
+	return false
 }
 
 func (c *CdpController) responderCdps(cdps []json.RawMessage, err error, conDatos, sinDatos string) {

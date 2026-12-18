@@ -1,8 +1,8 @@
 package routers
 
-// LEGACY #434: retirar cuando el MF use /v1.
+// LEGACY #434: retirar cuando los consumidores usen /v1.
 //
-// Mantiene el contrato del servicio en NestJS mientras migran el MF y WSO2:
+// Mantiene el contrato del servicio en NestJS mientras migran sus consumidores:
 // acepta las rutas sin /v1 y los parámetros en camelCase, y los convierte a la
 // forma nueva antes de que Beego resuelva la ruta. Para retirarlo basta con
 // borrar este archivo y tests/controllers/legacy_test.go.
