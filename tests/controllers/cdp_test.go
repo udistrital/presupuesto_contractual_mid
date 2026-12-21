@@ -66,6 +66,8 @@ func TestParametrosInvalidosRespondenSinLlamarALaFuente(t *testing.T) {
 		"/v1/cdps?vigencia=2024&numero_disponibilidad=14":                                              "El parámetro unidad_ejecutora es obligatorio",
 		"/v1/cdps?vigencia=&numero_disponibilidad=14&unidad_ejecutora=01":                              "El parámetro vigencia es obligatorio",
 		"/v1/cdps?vigencia=24&numero_disponibilidad=14&unidad_ejecutora=01":                            "El parámetro vigencia debe tener cuatro dígitos",
+		"/v1/cdps?vigencia=2024&numeroDisponibilidad=14&unidadEjecutora=01":                            "El parámetro numero_disponibilidad es obligatorio",
+		"/v1/cdps/numeros-disponibilidad?vigencia=2024&unidadEjecutora=01":                             "El parámetro unidad_ejecutora es obligatorio",
 		"/v1/cdps?vigencia=202a&numero_disponibilidad=14&unidad_ejecutora=01":                          "El parámetro vigencia debe tener cuatro dígitos",
 		"/v1/cdps?vigencia=%20&numero_disponibilidad=14&unidad_ejecutora=01":                           "El parámetro vigencia debe tener cuatro dígitos",
 		"/v1/cdps?vigencia=2024&numero_disponibilidad=%20&unidad_ejecutora=01":                         "El parámetro numero_disponibilidad debe tener solo dígitos",
@@ -170,6 +172,8 @@ func TestRutaOMetodoInexistente(t *testing.T) {
 		mensaje      string
 	}{
 		{http.MethodGet, "/v1/no-existe", 404, "Recurso no encontrado"},
+		{http.MethodGet, "/cdps?vigencia=2024&numero_disponibilidad=14&unidad_ejecutora=01", 404, "Recurso no encontrado"},
+		{http.MethodGet, "/cdps/numeros-disponibilidad?vigencia=2024&unidad_ejecutora=01", 404, "Recurso no encontrado"},
 		{http.MethodPost, "/v1/cdps", 404, "Recurso no encontrado"},
 		{"OTRO", "/v1/cdps", 405, "Método no permitido"},
 	} {
