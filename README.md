@@ -50,8 +50,6 @@ curl "http://localhost:8080/v1/cdps?vigencia=2024&numero_disponibilidad=14&unida
 | La fuente falla o responde algo inesperado | 502 | `null` (el detalle queda en el log) |
 | La fuente no responde en 30 segundos | 504 | `null` |
 
-De forma temporal también se aceptan las rutas sin `/v1` y los parámetros `numeroDisponibilidad` y `unidadEjecutora` ([routers/legacy.go](routers/legacy.go)).
-
 ### Ejecución del Proyecto
 
 ```shell
